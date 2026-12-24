@@ -1,7 +1,7 @@
 (async()=>{
 const N=window.Native||null; // 폰 앱에서만 있음. 웹 미리보기에서는 알림 없이 동작
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const KEY='refill-v1',VERSION='1.7.0',TABS=['mine','items','log','more','friends'],TITLE={mine:'바꿔줘',items:'품목 찾기',log:'기록',more:'설정',friends:'캐릭터'};
+const KEY='refill-v1',VERSION='1.7.1',TABS=['mine','items','log','more','friends'],TITLE={mine:'바꿔줘',items:'품목 찾기',log:'기록',more:'설정',friends:'캐릭터'};
 const VEH={car:'자동차',moto:'오토바이',bike:'자전거',run:'러닝'},U={d:'일',w:'주',m:'개월',y:'년'},MOOD=['쌩쌩해요','슬슬 지쳐요','완전 지쳤어요'];
 const LEADS={0:'당일',1:'1일 전',3:'3일 전',7:'7일 전'},THEMES={auto:'폰 설정대로',light:'밝게',dark:'어둡게'};
 const START=['칫솔','면도기 날','수세미','샤워볼','수건','고무장갑','정수기 필터','공기청정기 필터','우유','달걀','김치','베개'];

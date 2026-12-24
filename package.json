@@ -1,6 +1,6 @@
 {
   "name": "refill-friends",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "scripts": {
     "build": "node build.mjs"
   },
