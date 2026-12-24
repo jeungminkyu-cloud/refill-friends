@@ -1,7 +1,7 @@
 (async()=>{
 const N=window.Native||null; // 폰 앱에서만 있음. 웹 미리보기에서는 알림 없이 동작
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const KEY='refill-v1',VERSION='1.6.0',TABS=['mine','items','log','more','friends'],TITLE={mine:'교체 알림',items:'품목 찾기',log:'기록',more:'설정',friends:'캐릭터'};
+const KEY='refill-v1',VERSION='1.7.0',TABS=['mine','items','log','more','friends'],TITLE={mine:'바꿔줘',items:'품목 찾기',log:'기록',more:'설정',friends:'캐릭터'};
 const VEH={car:'자동차',moto:'오토바이',bike:'자전거',run:'러닝'},U={d:'일',w:'주',m:'개월',y:'년'},MOOD=['쌩쌩해요','슬슬 지쳐요','완전 지쳤어요'];
 const LEADS={0:'당일',1:'1일 전',3:'3일 전',7:'7일 전'},THEMES={auto:'폰 설정대로',light:'밝게',dark:'어둡게'};
 const START=['칫솔','면도기 날','수세미','샤워볼','수건','고무장갑','정수기 필터','공기청정기 필터','우유','달걀','김치','베개'];
@@ -57,7 +57,7 @@ function plan(t0=new Date()){
   return{id:x+1,title,body,at:at(par(g)),ns,check:L.length===1&&info(L[0].m).kind==='c'}});
 }
 let rt;const replan=()=>{clearTimeout(rt);rt=setTimeout(()=>{if(N&&perm==='granted')N.plan(plan())},300)};
-async function ask(){if(!N){toast('미리보기에서는 알림이 울리지 않아요. 폰 앱에서 울려요');return false}perm=await N.ask();draw();if(perm==='granted'){replan();return true}toast('폰 설정 > 애플리케이션 > 교체 알림 > 알림에서 켤 수 있어요');return false}
+async function ask(){if(!N){toast('미리보기에서는 알림이 울리지 않아요. 폰 앱에서 울려요');return false}perm=await N.ask();draw();if(perm==='granted'){replan();return true}toast('폰 설정 > 애플리케이션 > 바꿔줘 > 알림에서 켤 수 있어요');return false}
 
 // ---- 화면 ----
 const pic=(i,k,m={})=>(mine(i)?(n,k,o)=>drawChar('tag',k,o):drawItem)(MOVED[i.name]?.[0]||i.name,k,{col:m.col||COLORS[Math.max(0,cats.indexOf(i.cat))%6],shp:m.shp||'round',ch:[...i.name.trim()][0]});
@@ -184,7 +184,7 @@ document.addEventListener('click',async e=>{
  else if('lead'in D){const v=+D.lead,L=st.set.leads;st.set.leads=L.includes(v)?L.filter(x=>x!==v):[...L,v];all()}
  else if(D.theme){st.set.theme=D.theme;theme();all()}
  else if(id==='test'){if(await ask()){await N.test();toast('5초 뒤에 울려요. 홈 화면으로 나가서 확인해 보세요')}}
- else if(id==='exp'){const t=JSON.stringify(st,null,1),f=`교체알림_백업_${iso(now())}.json`;if(N){try{await N.share(f,t)}catch(x){if(!/cancel/i.test(x?.message||''))toast('백업 파일을 만들지 못했어요')}}else show(`<h2>백업</h2><p>폰 앱에서는 파일로 저장돼요. 미리보기에서는 아래 내용을 복사해 두세요.</p><textarea readonly rows="8" aria-label="백업 내용" style="margin-top:12px;padding:10px">${esc(t)}</textarea><div class="act"><button data-x>닫기</button></div>`)}
+ else if(id==='exp'){const t=JSON.stringify(st,null,1),f=`바꿔줘_백업_${iso(now())}.json`;if(N){try{await N.share(f,t)}catch(x){if(!/cancel/i.test(x?.message||''))toast('백업 파일을 만들지 못했어요')}}else show(`<h2>백업</h2><p>폰 앱에서는 파일로 저장돼요. 미리보기에서는 아래 내용을 복사해 두세요.</p><textarea readonly rows="8" aria-label="백업 내용" style="margin-top:12px;padding:10px">${esc(t)}</textarea><div class="act"><button data-x>닫기</button></div>`)}
  else if(id==='imp')$('file').click();
  else if(id==='reset')show(`<h2>모두 지울까요?</h2><p>담은 품목과 기록이 모두 사라지고 되돌릴 수 없어요. 필요하면 먼저 백업해 두세요.</p><div class="act"><button class="p" id="reset2">모두 지우기</button><button data-x>그만두기</button></div>`);
  else if(id==='reset2'){st=clean({my:[]});$('dlg').close();for(const k in VEH)$('km-'+k).value=st.km[k];theme();save();go('mine');toast('모두 지웠어요')}

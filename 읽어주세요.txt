@@ -1,4 +1,4 @@
-교체 알림 안드로이드 앱
+바꿔줘 안드로이드 앱
 
 [고친 앱 다시 올리기]
 1. github.com/jeungminkyu-cloud/refill-friends 에서 Add file > Upload files

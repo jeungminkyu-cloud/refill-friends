@@ -21,8 +21,8 @@ function syl(c){const k=c.charCodeAt(0)-0xac00,i=I[Math.floor(k/588)],v=V[Math.f
  const hv='ㅗㅛㅜㅠㅡ'.includes(v),mx='ㅘㅙㅚㅝㅞㅟㅢ'.includes(v),db=TW[i]?1:0;let dense=(f?1:0)+(mx?1:0)+db+(f.length>1||TW[f]?1:0);
  if(hv){const c0=f?[24,3,52,30]:[22,6,56,42],b=v==='ㅜ'||v==='ㅠ'?(f?47:64):(f?56:84);cons(i,db?14:c0[0],c0[1],db?72:c0[2],c0[3],o);L(4,b,96,b-1);const T=v==='ㅗ'?[50]:v==='ㅛ'?[35,65]:v==='ㅜ'?[50]:v==='ㅠ'?[33,67]:[];for(const x of T)(v==='ㅗ'||v==='ㅛ')?L(x,b-(f?14:22),x,b):L(x,b,x-1,b+(f?14:33));if(f)cons(f,22,f==='ㄹ'||f==='ㅎ'||f==='ㅊ'?70:73,56,f==='ㄹ'||f==='ㅎ'||f==='ㅊ'?29:25,o)}
  else{const two='ㅐㅒㅔㅖㅙㅞ'.includes(v),lt='ㅓㅔㅕㅖㅝㅞ'.includes(v),y1=f?55:98,s1=two?72:80,s2=94,tk=f?28:48;
-  if(mx){const b=f?50:72,up='ㅘㅙㅚ'.includes(v);cons(i,8,4,46,f?26:36,o);if(up){L(3,b,60,b-2);L(31,b-(f?11:19),31,b)}else if(v==='ㅢ')L(3,b,60,b-2);else{const bb=b-(f?5:9);L(3,bb,60,bb-2);L(32,bb,31,bb+(f?12:26))}
-   if(v==='ㅝ'||v==='ㅞ')L(s1-13,f?36:50,s1,f?36:50)}
+  if(mx){const b=f?50:72,up='ㅘㅙㅚ'.includes(v);cons(i,8,4,46,f?26:36,o);if(up){L(3,b,60,b-2);L(31,b-(f?11:19),31,b)}else if(v==='ㅢ')L(3,b,60,b-2);else{const bb=b-(f?5:16);L(3,bb,60,bb-2);v==='ㅟ'?L(32,bb,31,bb+(f?12:33)):L(24,bb,23,bb+(f?12:38))}
+   if(v==='ㅝ'||v==='ㅞ')L(s1-34,f?57:76,s1,f?56:75)}
   else{const W=two||lt?(v==='ㅖ'||v==='ㅔ'||v==='ㅕ'||v==='ㅓ'?42:46):54;cons(i,db?2:6,f?6:14,db?W+4:W,f?40:66,o);
    if(lt){const m=v==='ㅕ'||v==='ㅖ'?(f?[20,37]:[36,62]):[tk];for(const y of m)L(s1-17,y,s1,y-1)}}
   if(two){L(s1,4,s1-1,y1-3);L(s2,1,s2,y1);if(v==='ㅐ'||v==='ㅙ')L(s1,tk,s2,tk);if(v==='ㅒ'){L(s1,tk-9,s2,tk-9);L(s1,tk+9,s2,tk+9)}}
