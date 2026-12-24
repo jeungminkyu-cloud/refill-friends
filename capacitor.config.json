@@ -1,0 +1,10 @@
+{
+  "appId": "kr.refillfriends.app",
+  "appName": "교체 알림",
+  "webDir": "www",
+  "backgroundColor": "#f6cadf",
+  "plugins": {
+    "LocalNotifications": { "smallIcon": "ic_stat_tag", "iconColor": "#4b2c5e" },
+    "SystemBars": { "insetsHandling": "css", "style": "DEFAULT" }
+  }
+}
