@@ -10,9 +10,10 @@
 - 물건마다 캐릭터가 있어서 오래 쓸수록 지친 표정으로 바뀜
 - 당일, 1일 전, 3일 전, 7일 전 알림과 안 바꿨을 때 다시 알림
 - 타이어와 엔진오일은 주행거리까지 함께 계산
+- 홈 화면 위젯 두 크기. 앱을 열지 않아도 남은 날짜와 표정이 바뀜
 - 회원가입 없음. 기록은 폰 안에만 저장
 
-앱의 '사러가기' 링크는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
+앱 아래쪽에는 Google AdMob 배너 광고가 나옵니다. '사러가기' 링크는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
 
 ## 새 버전 올리기
 
@@ -25,6 +26,12 @@
 | `refill-friends-store.aab` | Actions > 맨 위 실행 기록 > Artifacts | 플레이 콘솔에 올리기 |
 
 버전 이름은 `package.json`, `android/app/build.gradle`, `web/app.js`의 `VERSION` 세 곳을 같게 맞춥니다. 버전 번호(versionCode)는 Actions 실행 번호를 자동으로 씁니다.
+
+## 광고
+
+- 배너 설정은 `web/ad.js`, 띄우는 코드는 `src/native.js`, AdMob 앱 ID는 `android/app/src/main/res/values/strings.xml`에 있습니다.
+- 시험용 APK는 `android/app/src/debug/assets/public/ad.js`가 대신 들어가서 구글 시험 광고("Test Ad")만 나옵니다. 눌러도 괜찮습니다.
+- 스토어용 AAB에는 실제 광고가 나옵니다. 내 앱의 실제 광고를 직접 누르거나 테스터에게 눌러 달라고 하면 AdMob 계정이 정지될 수 있습니다.
 
 ## 서명 키
 
@@ -40,7 +47,9 @@
 | `web/items.js` | 품목, 추천 주기, 이유, 참고 자료 |
 | `web/chars.js`, `motion.js`, `letter.js` | 캐릭터, 움직임, 제목 그림 글씨 |
 | `web/partner.js` | 쿠팡 파트너스 링크 |
-| `src/native.js` | 폰 알림, 저장, 백업, 뒤로 가기 |
+| `web/ad.js` | 하단 배너 광고 설정 |
+| `src/native.js` | 폰 알림, 저장, 백업, 뒤로 가기, 배너 광고 |
+| `android/app/src/main/java/` | 홈 화면 위젯 (`Widget*.java`). 모양은 `res/layout/widget_*.xml` |
 | `docs/` | 개인정보 처리방침과 라이선스 웹페이지. `web/`의 같은 파일을 고치면 여기에도 복사 |
 | `android/` | 안드로이드 프로젝트 (Capacitor 8) |
 

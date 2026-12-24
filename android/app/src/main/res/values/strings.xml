@@ -4,4 +4,5 @@
     <string name="title_activity_main">바꿔줘</string>
     <string name="package_name">kr.refillfriends.app</string>
     <string name="custom_url_scheme">kr.refillfriends.app</string>
+    <string name="admob_app_id">ca-app-pub-3575985632914980~7825267974</string>
 </resources>

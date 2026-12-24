@@ -1,7 +1,7 @@
 (async()=>{
 const N=window.Native||null; // 폰 앱에서만 있음. 웹 미리보기에서는 알림 없이 동작
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const KEY='refill-v1',VERSION='1.7.1',TABS=['mine','items','log','more','friends'],TITLE={mine:'바꿔줘',items:'품목 찾기',log:'기록',more:'설정',friends:'캐릭터'};
+const KEY='refill-v1',VERSION='1.9.0',TABS=['mine','items','log','more','friends'],TITLE={mine:'바꿔줘',items:'품목 찾기',log:'기록',more:'설정',friends:'캐릭터'};
 const VEH={car:'자동차',moto:'오토바이',bike:'자전거',run:'러닝'},U={d:'일',w:'주',m:'개월',y:'년'},MOOD=['쌩쌩해요','슬슬 지쳐요','완전 지쳤어요'];
 const LEADS={0:'당일',1:'1일 전',3:'3일 전',7:'7일 전'},THEMES={auto:'폰 설정대로',light:'밝게',dark:'어둡게'};
 const START=['칫솔','면도기 날','수세미','샤워볼','수건','고무장갑','정수기 필터','공기청정기 필터','우유','달걀','김치','베개'];
@@ -32,7 +32,7 @@ let st=null;try{st=parse(N?await N.load():null)}catch(e){}
 if(!st)try{st=parse(localStorage.getItem(KEY))}catch(e){}
 if(!st)st=clean({my:[]});
 let jt,tab='mine',cat='전체',tt,cur,look={},pickSet=new Set(),perm=N?await N.perm():'web';
-const save=()=>{const t=JSON.stringify(st);try{localStorage.setItem(KEY,t)}catch(e){}if(N){N.save(t);replan()}};
+const save=()=>{const t=JSON.stringify(st);try{localStorage.setItem(KEY,t)}catch(e){}if(N){N.save(t);replan();widget()}};
 const snap=()=>JSON.parse(JSON.stringify(st)),undemo=()=>{if(st.demo){st.my=[];st.demo=false}};
 
 // ---- 주기 계산 ----
@@ -58,6 +58,15 @@ function plan(t0=new Date()){
 }
 let rt;const replan=()=>{clearTimeout(rt);rt=setTimeout(()=>{if(N&&perm==='granted')N.plan(plan())},300)};
 async function ask(){if(!N){toast('미리보기에서는 알림이 울리지 않아요. 폰 앱에서 울려요');return false}perm=await N.ask();draw();if(perm==='granted'){replan();return true}toast('폰 설정 > 애플리케이션 > 바꿔줘 > 알림에서 켤 수 있어요');return false}
+
+// ---- 홈 화면 위젯 ----
+// 가장 급한 물건 셋의 교체일과 표정 그림을 넘긴다. 남은 날짜와 표정은 위젯이 날마다 스스로 고른다
+const shot=svg=>new Promise((ok,no)=>{const m=new Image();m.onload=()=>{const c=document.createElement('canvas');c.width=426;c.height=435;c.getContext('2d').drawImage(m,0,0,426,435);ok(c.toDataURL('image/png').split(',')[1])};m.onerror=no;m.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.replace('viewBox="0 0 140 150"','xmlns="http://www.w3.org/2000/svg" width="426" height="435" viewBox="0 0 142 145"'))});
+let wt,wkey='';const widget=()=>{if(!N?.widget)return;clearTimeout(wt);wt=setTimeout(async()=>{
+ const L=(st.demo?[]:st.my).map(m=>({m,d:due(m)})).filter(x=>x.d).sort((a,b)=>a.d-b.d).slice(0,3);
+ const items=L.map(({m,d})=>{const l=par(m.last);return{n:m.n,label:bare(m.n),due:iso(d),tired:iso(plus(l,Math.ceil(Math.max(1,days(l,d))*.7)))}}),k=JSON.stringify([items,L.map(x=>[x.m.col,x.m.shp])]);
+ if(k===wkey)return;
+ try{const pics=[];for(const{m}of L)for(const s of [0,1,2])pics.push(await shot(pic(info(m),s,m)));await N.widget(items,pics);wkey=k}catch(e){console.error('위젯 실패',e)}},600)};
 
 // ---- 화면 ----
 const pic=(i,k,m={})=>(mine(i)?(n,k,o)=>drawChar('tag',k,o):drawItem)(MOVED[i.name]?.[0]||i.name,k,{col:m.col||COLORS[Math.max(0,cats.indexOf(i.cat))%6],shp:m.shp||'round',ch:[...i.name.trim()][0]});
@@ -144,7 +153,7 @@ function open(n){
 function own(n=''){cur=null;look={col:COLORS[st.my.filter(m=>mine(info(m))).length%6],shp:'round',m:0};show(`<div id="pv"></div><h2>직접 추가</h2><label for="nn">이름</label><input id="nn" maxlength="30" placeholder="예: 베란다 방충제" value="${esc(n)}">${picks()}<label for="ev-n">교체 주기</label>${per('3m')}<label for="last">마지막 교체일</label><input id="last" type="date" max="${iso(now())}" value="${iso(now())}"><p id="err" class="late" role="alert"></p><div class="act"><button class="p" id="mk-own">추가</button><button data-x>닫기</button></div>`)}
 const DOC={src:['추천 주기는 어떻게 정했나요?',()=>`<p>제조사와 공공기관 안내, 기사에서 흔히 권하는 기간을 참고했어요. 자료를 찾지 못해 보통 쓰는 기간을 넣은 품목도 있어요.</p><p>같은 품목이라도 제품마다 달라요. 설명서나 의사, 정비사 안내가 있으면 그걸 따르세요.</p><details style="margin-top:12px"><summary>참고한 자료</summary>${Object.values(SOURCES).map(s=>`<p class="s"><a style="color:inherit" target="_blank" rel="noopener" href="${esc(s[1])}">${esc(s[0])}</a></p>`).join('')}</details>`],
  priv:['개인정보 처리방침','privacy.html'],lic:['오픈소스 라이선스','licenses.html'],
- terms:['이용 안내',()=>`<h3>식품 기간</h3><p>식품 기간은 제대로 보관했을 때의 어림값이에요. 포장에 적힌 소비기한이 먼저예요. 기간이 남았어도 냄새나 색이 이상하면 먹지 마세요.</p><h3>교체 주기</h3><p>주기는 참고용이에요. 제품 설명서나 의사, 수의사, 정비사의 안내가 있으면 그걸 따르세요. 기한이 남았어도 망가지거나 상했으면 바로 바꾸세요.</p><h3>알림</h3><p>알림은 폰의 절전 상태에 따라 조금 늦게 올 수 있어요. 약 먹는 시간처럼 꼭 지켜야 하는 일에는 쓰지 마세요.</p><p>알림 권한은 선택이에요. 허용하지 않아도 다른 기능은 모두 쓸 수 있어요.</p><h3>구매 링크</h3><p>'사러가기'는 특정 상품이 아니라 쿠팡 검색 결과로 가요. ${AD}</p><p>가격, 재고, 배송, 환불은 쿠팡과 판매자가 책임져요.</p><h3>저장과 삭제</h3><p>목록과 기록은 이 기기에만 저장돼요. 설정의 '모두 지우기'로 한 번에 지울 수 있어요.</p><h3>문의</h3><p><a href="mailto:jeungminkyu@gmail.com">jeungminkyu@gmail.com</a></p>`]};
+ terms:['이용 안내',()=>`<h3>식품 기간</h3><p>식품 기간은 제대로 보관했을 때의 어림값이에요. 포장에 적힌 소비기한이 먼저예요. 기간이 남았어도 냄새나 색이 이상하면 먹지 마세요.</p><h3>교체 주기</h3><p>주기는 참고용이에요. 제품 설명서나 의사, 수의사, 정비사의 안내가 있으면 그걸 따르세요. 기한이 남았어도 망가지거나 상했으면 바로 바꾸세요.</p><h3>알림</h3><p>알림은 폰의 절전 상태에 따라 조금 늦게 올 수 있어요. 약 먹는 시간처럼 꼭 지켜야 하는 일에는 쓰지 마세요.</p><p>알림 권한은 선택이에요. 허용하지 않아도 다른 기능은 모두 쓸 수 있어요.</p><h3>구매 링크</h3><p>'사러가기'는 특정 상품이 아니라 쿠팡 검색 결과로 가요. ${AD}</p><p>가격, 재고, 배송, 환불은 쿠팡과 판매자가 책임져요.</p><h3>광고</h3><p>폰 앱 아래쪽 띠에는 Google AdMob 광고가 나와요. 광고 내용은 Google이 정하고, 바꿔줘가 고르거나 추천하는 상품이 아니에요. 광고를 위해 Google이 수집하는 정보는 개인정보 처리방침에 적어 두었어요.</p><h3>저장과 삭제</h3><p>목록과 기록은 이 기기에만 저장돼요. 설정의 '모두 지우기'로 한 번에 지울 수 있어요.</p><h3>문의</h3><p><a href="mailto:jeungminkyu@gmail.com">jeungminkyu@gmail.com</a></p>`]};
 function doc(k){const[t,c]=DOC[k],f=typeof c==='string';show(`<h2>${t}</h2><div class="doc">${f?'<p>불러오는 중</p>':c()}</div><div class="act"><button data-x>닫기</button></div>`);
  if(f)fetch(c).then(r=>{if(!r.ok)throw 0;return r.text()}).then(x=>{const m=new DOMParser().parseFromString(x,'text/html').querySelector('main'),d=$('body').querySelector('.doc');if(!m||!d||cur!==c)return;m.querySelector('h1')?.remove();for(const e of m.querySelectorAll('h2')){const h=document.createElement('h3');h.textContent=e.textContent;e.replaceWith(h)}for(const l of m.querySelectorAll('a'))l.target='_blank';d.innerHTML=m.innerHTML}).catch(()=>{const d=$('body').querySelector('.doc');if(d)d.innerHTML='<p>불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</p>'});cur=c}
 const clash=(n,old)=>n!==old&&(by.has(n)||!st.demo&&st.my.some(x=>x.n===n));
@@ -184,6 +193,7 @@ document.addEventListener('click',async e=>{
  else if('lead'in D){const v=+D.lead,L=st.set.leads;st.set.leads=L.includes(v)?L.filter(x=>x!==v):[...L,v];all()}
  else if(D.theme){st.set.theme=D.theme;theme();all()}
  else if(id==='test'){if(await ask()){await N.test();toast('5초 뒤에 울려요. 홈 화면으로 나가서 확인해 보세요')}}
+ else if(D.pin){if(!await N.pin(D.pin==='wide').catch(()=>false))toast('홈 화면 빈 곳을 길게 누르고 위젯에서 바꿔줘를 찾아 주세요')}
  else if(id==='exp'){const t=JSON.stringify(st,null,1),f=`바꿔줘_백업_${iso(now())}.json`;if(N){try{await N.share(f,t)}catch(x){if(!/cancel/i.test(x?.message||''))toast('백업 파일을 만들지 못했어요')}}else show(`<h2>백업</h2><p>폰 앱에서는 파일로 저장돼요. 미리보기에서는 아래 내용을 복사해 두세요.</p><textarea readonly rows="8" aria-label="백업 내용" style="margin-top:12px;padding:10px">${esc(t)}</textarea><div class="act"><button data-x>닫기</button></div>`)}
  else if(id==='imp')$('file').click();
  else if(id==='reset')show(`<h2>모두 지울까요?</h2><p>담은 품목과 기록이 모두 사라지고 되돌릴 수 없어요. 필요하면 먼저 백업해 두세요.</p><div class="act"><button class="p" id="reset2">모두 지우기</button><button data-x>그만두기</button></div>`);
@@ -204,8 +214,10 @@ const wake=async()=>{if(N)perm=await N.perm();if(!$('dlg').open)draw();replan();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});
 if(N){let bye=0;N.onBack(()=>{if(stepBack())return;if(Date.now()-bye<2200)N.exit();else{bye=Date.now();toast('한 번 더 누르면 꺼져요')}});
  N.onAction((a,ns)=>{if($('dlg').open)$('dlg').close();go('mine');const n=ns.length===1&&st.my.some(m=>m.n===ns[0])?ns[0]:null;if(!n)return;if(a==='done')markDone(n);else if(a==='later')snooze(n);else open(n)})}
+if(N?.onWidget)N.onWidget(n=>{if($('dlg').open)$('dlg').close();go('mine');if(n&&st.my.some(m=>m.n===n))open(n)});
+if(N&&N.ad)N.ad(h=>{const r=document.documentElement;r.style.setProperty('--adh',h?Math.ceil(h)+12+'px':'0px');r.classList.toggle('hasad',!!h)});// 12px는 메뉴와 광고 사이 간격
 window.__app={plan,get st(){return st},clean};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({tab,cat,q:$('q').value}));
-const start=d=>{if(d?.tab&&TABS.includes(d.tab)){tab=d.tab;cat=cats.includes(d.cat)?d.cat:'전체';$('q').value=d.q||''}try{history.scrollRestoration='manual'}catch(e){}const h=location.hash.replace(/^#\/?/,''),was=+history.state?.d||0;if(TABS.includes(h))tab=h;depth=Math.min(was,level());if(!was)try{history.replaceState({d:0},'','#/mine')}catch(e){}theme();go(tab);replan();Motion.start(()=>$('dlg').open?[$('body')]:tab==='mine'?[$('hero'),$('list')]:tab==='friends'?[$('book')]:[])};
+const start=d=>{if(d?.tab&&TABS.includes(d.tab)){tab=d.tab;cat=cats.includes(d.cat)?d.cat:'전체';$('q').value=d.q||''}try{history.scrollRestoration='manual'}catch(e){}const h=location.hash.replace(/^#\/?/,''),was=+history.state?.d||0;if(TABS.includes(h))tab=h;depth=Math.min(was,level());if(!was)try{history.replaceState({d:0},'','#/mine')}catch(e){}theme();go(tab);replan();widget();$('wg').hidden=!N?.pin;Motion.start(()=>$('dlg').open?[$('body')]:tab==='mine'?[$('hero'),$('list')]:tab==='friends'?[$('book')]:[])};
 hot?.ready?hot.ready(start):start(hot?.data);
 })();
