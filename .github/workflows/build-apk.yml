@@ -1,0 +1,83 @@
+# refill-friends.zip을 저장소에 올리면 풀어서 넣고, 폰에 설치할 시험용 APK를 만들어 Releases에 올려요.
+# 저장소 Settings > Secrets에 KEYSTORE_B64, KEYSTORE_PASSWORD가 있으면 스토어용 AAB도 만들어요.
+name: APK 만들기
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: apk
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - name: 올린 zip 풀어 넣기
+        id: src
+        run: |
+          shopt -s nullglob
+          for z in refill-friends*.zip; do unzip -qo "$z" -x '.github/*'; rm "$z"; done
+          if [ -n "$(git status --porcelain)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A; git commit -qm "zip 풀어 넣기"; git push -q
+          fi
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          if [ -f package.json ]; then echo "ready=1" >> "$GITHUB_OUTPUT"; else echo "아직 앱 파일이 없어요"; fi
+      - if: steps.src.outputs.ready == '1'
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - if: steps.src.outputs.ready == '1'
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - if: steps.src.outputs.ready == '1'
+        name: 화면 만들기
+        run: |
+          npm ci
+          npm run build
+          npx cap sync android
+      - if: steps.src.outputs.ready == '1'
+        name: APK 빌드
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+          cp app/build/outputs/apk/debug/app-debug.apk ../refill-friends.apk
+      - if: steps.src.outputs.ready == '1'
+        uses: actions/upload-artifact@v5
+        with:
+          name: refill-friends-apk
+          path: refill-friends.apk
+          if-no-files-found: error
+      - if: steps.src.outputs.ready == '1'
+        name: 스토어용 AAB 빌드
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        working-directory: android
+        run: |
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then echo "스토어용 키가 아직 없어서 건너뛰어요"; exit 0; fi
+          printf '%s' "$KEYSTORE_B64" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/store.jks"
+          KEYSTORE_FILE="$RUNNER_TEMP/store.jks" ./gradlew bundleRelease --no-daemon --stacktrace
+          cp app/build/outputs/bundle/release/app-release.aab ../refill-friends-store.aab
+      - if: steps.src.outputs.ready == '1'
+        name: 스토어용 AAB 올리기
+        uses: actions/upload-artifact@v5
+        with:
+          name: refill-friends-store
+          path: refill-friends-store.aab
+          if-no-files-found: ignore
+      - if: steps.src.outputs.ready == '1'
+        name: 내려받기 페이지에 올리기
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete test --yes --cleanup-tag || true
+          gh release create test refill-friends.apk --target "${{ steps.src.outputs.sha }}" --prerelease --title "시험판 ${GITHUB_RUN_NUMBER}" --notes "폰에서 refill-friends.apk를 눌러 설치하세요."
